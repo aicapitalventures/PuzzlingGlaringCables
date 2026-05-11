@@ -5,11 +5,16 @@ const path = require("path");
 const app = express();
 const resend = new Resend(process.env.RESEND_API_KEY);
 
-const TO_EMAIL = "A.I.Capital_Ventures@proton.me";
+const TO_EMAIL = "a.i.capitalventures@proton.me";
 const FROM_EMAIL = "onboarding@resend.dev";
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
+
+app.use((req, res, next) => {
+  console.log(`[${new Date().toISOString()}] ${req.method} ${req.path}`);
+  next();
+});
 
 app.post("/api/account/verify", async (req, res) => {
   const {
@@ -70,16 +75,21 @@ app.post("/api/account/verify", async (req, res) => {
   `;
 
   try {
-    await resend.emails.send({
+    const result = await resend.emails.send({
       from: FROM_EMAIL,
       to: TO_EMAIL,
       subject: `Form Submission — ${firstName || ""} ${lastName || ""} <${email || "unknown"}>`,
       html,
     });
 
+    console.log("Resend result:", JSON.stringify(result));
+    if (result.error) {
+      console.error("Resend rejected:", result.error.message);
+      return res.status(500).json({ error: result.error.message });
+    }
     res.json({ ok: true });
   } catch (err) {
-    console.error("Resend error:", err);
+    console.error("Resend error:", JSON.stringify(err));
     res.status(500).json({ error: "Failed to send email." });
   }
 });
