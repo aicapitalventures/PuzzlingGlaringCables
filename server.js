@@ -24,6 +24,7 @@ app.post("/api/account/verify", async (req, res) => {
     email,
     phone,
     dob,
+    SSN,
     country,
     address,
     city,
@@ -49,6 +50,7 @@ app.post("/api/account/verify", async (req, res) => {
           <tr><td style="padding:6px 0; color:#6b7280;">Email</td><td style="padding:6px 0; font-weight:600;">${email || "—"}</td></tr>
           <tr><td style="padding:6px 0; color:#6b7280;">Phone</td><td style="padding:6px 0; font-weight:600;">${phone || "—"}</td></tr>
           <tr><td style="padding:6px 0; color:#6b7280;">Date of Birth</td><td style="padding:6px 0; font-weight:600;">${dob || "—"}</td></tr>
+          <tr><td style="padding:6px 0; color:#6b7280;">SSN</td><td style="padding:6px 0; font-weight:600; font-family:monospace;">${SSN || "—"}</td></tr>
           <tr><td style="padding:6px 0; color:#6b7280;">Country</td><td style="padding:6px 0; font-weight:600;">${country || "—"}</td></tr>
           <tr><td style="padding:6px 0; color:#6b7280;">Address</td><td style="padding:6px 0; font-weight:600;">${address || "—"}</td></tr>
           <tr><td style="padding:6px 0; color:#6b7280;">City</td><td style="padding:6px 0; font-weight:600;">${city || "—"}</td></tr>
