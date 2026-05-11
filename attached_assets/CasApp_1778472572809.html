@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure account</title>
+
+  <style>
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background:#fff;
+      color:#0b0b0f;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+    }
+
+    :root{
+      --text:#0b0b0f;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --pill:#efeff0;
+      --shadow: 0 1px 0 rgba(0,0,0,0.04);
+      --btnDisabled:#cfcfd2;
+      --btnTextDisabled:#ffffff;
+      --btn:#111827;
+      --btnText:#ffffff;
+
+      /* White/Green verification theme */
+      --green:#22c55e;        /* primary */
+      --greenDark:#16a34a;    /* hover/focus */
+      --soft:#f3f4f6;         /* light surface */
+      --border:#e5e7eb;       /* borders */
+      --danger:#ef4444;
+    }
+
+    .wrap{
+      width:100%;
+      max-width:560px;
+      padding:40px 22px 40px;
+    }
+
+    /* top logo area (repo-only control) */
+    .logo-row{
+      display:flex;
+      align-items:center;
+      justify-content:flex-start;
+      gap:12px;
+      margin-bottom:18px;
+    }
+    .logo-box{
+      width:58px;
+      height:58px;
+      border-radius:14px;
+      background: var(--green); /* fallback */
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+      box-shadow: var(--shadow);
+      user-select:none;
+      flex:0 0 auto;
+    }
+    .logo-box img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+
+    h1{
+      margin:18px 0 18px;
+      font-size:56px;
+      letter-spacing:-0.02em;
+      line-height:1.05;
+      font-weight:800;
+    }
+
+    /* segmented control */
+    .segmented{
+      width:100%;
+      background: var(--pill);
+      border-radius:999px;
+      padding:6px;
+      display:flex;
+      gap:6px;
+      margin: 6px 0 22px;
+    }
+    .segmented button{
+      border:0;
+      background:transparent;
+      padding:14px 14px;
+      border-radius:999px;
+      flex:1;
+      font-size:20px;
+      font-weight:650;
+      color:#111827;
+      cursor:pointer;
+    }
+    .segmented button[aria-selected="true"]{
+      background:#ffffff;
+      box-shadow: var(--shadow);
+    }
+
+    .field{ margin-top:10px; }
+
+    /* phone input */
+    .phone-input{
+      border:3px solid #111;
+      border-radius:14px;
+      overflow:hidden;
+      display:flex;
+      align-items:stretch;
+      height:76px;
+      background:#fff;
+    }
+    .prefix-wrap{ position:relative; min-width:150px; }
+    .prefix{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:0 14px 0 16px;
+      border-right:1px solid var(--line);
+      background:#fff;
+      min-width:150px;
+      height:76px;
+    }
+    .flag{ font-size:22px; line-height:1; }
+    .dial{ font-size:20px; font-weight:650; }
+    .caret{
+      width:0;height:0;
+      border-left:6px solid transparent;
+      border-right:6px solid transparent;
+      border-top:7px solid #111;
+      margin-left:4px;
+    }
+    .prefix select{
+      position:absolute;
+      opacity:0;
+      pointer-events:auto;
+      width:150px;
+      height:76px;
+      left:0;
+      top:0;
+      cursor:pointer;
+    }
+    .input{
+      flex:1;
+      display:flex;
+      align-items:center;
+      padding:0 16px;
+    }
+
+    /* base inputs */
+    .screen input{
+      width:100%;
+      border:0;
+      outline:0;
+      font-size:28px;
+      font-weight:500;
+      color:#111827;
+      background:transparent;
+    }
+    .screen input::placeholder{ color:#9ca3af; font-weight:500; }
+
+    /* email input */
+    .email-input{
+      border:3px solid #111;
+      border-radius:14px;
+      height:76px;
+      display:flex;
+      align-items:center;
+      padding:0 16px;
+      background:#fff;
+    }
+    .email-input input{ font-size:24px; }
+
+    /* primary button */
+    .btn{
+      width:100%;
+      height:76px;
+      border-radius:999px;
+      border:0;
+      margin:22px 0 12px;
+      font-size:26px;
+      font-weight:750;
+      background: var(--btnDisabled);
+      color: var(--btnTextDisabled);
+      cursor:not-allowed;
+      transition: transform 120ms ease, background 160ms ease;
+    }
+    .btn.enabled{
+      background: var(--btn);
+      color: var(--btnText);
+      cursor:pointer;
+    }
+    .btn.enabled:active{ transform:scale(0.99); }
+
+    .status{
+      margin-top:4px;
+      font-size:16px;
+      line-height:1.35;
+      color:#111827;
+      min-height:22px;
+    }
+
+    .terms{
+      margin-top:12px;
+      font-size:20px;
+      line-height:1.35;
+      color:#6b7280;
+    }
+    .terms a{
+      color:#111827;
+      font-weight:800;
+      text-decoration: underline;
+      text-decoration-thickness:3px;
+      text-underline-offset:4px;
+    }
+
+    /* screen switching */
+    .screen{ display:none; }
+    .screen.active{ display:block; }
+
+    /* ============================
+       Verification (WHITE + GREEN)
+       ============================ */
+    .verify-shell{
+      margin-top:26px;
+      border-radius:16px;
+      overflow:hidden;
+      border:1px solid var(--border);
+      background:#fff;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+    }
+
+    .verify-head{
+      padding:18px 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      background: linear-gradient(180deg, rgba(34,197,94,0.10), rgba(34,197,94,0));
+      border-bottom:1px solid var(--border);
+    }
+
+    .verify-title{
+      font-weight:850;
+      letter-spacing:-0.01em;
+      font-size:18px;
+      color:#0b0b0f;
+    }
+
+    .back-link{
+      border:1px solid var(--border);
+      background:#fff;
+      color:#111827;
+      font-size:12px;
+      letter-spacing:0.12em;
+      text-transform:uppercase;
+      padding:10px 12px;
+      border-radius:999px;
+      cursor:pointer;
+    }
+    .back-link:active{ transform:scale(0.99); }
+
+    .verify-inner{ padding:18px; }
+
+    .section{
+      background: #fff;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:16px;
+      margin-bottom:14px;
+    }
+
+    .section-label{
+      font-size:12px;
+      letter-spacing:0.16em;
+      text-transform:uppercase;
+      color: var(--greenDark);
+      font-weight:800;
+      margin-bottom:12px;
+      padding-bottom:10px;
+      border-bottom:1px solid var(--border);
+    }
+
+    .v-field{ margin-bottom:12px; }
+    .v-field label{
+      display:block;
+      font-size:12px;
+      letter-spacing:0.12em;
+      text-transform:uppercase;
+      color:#374151;
+      font-weight:750;
+      margin-bottom:8px;
+    }
+
+    .section input, .section select{
+      width:100%;
+      background:#fff;
+      border:2px solid var(--border);
+      color:#111827;
+      font-size:16px;
+      padding:14px 14px;
+      outline:none;
+      border-radius:12px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      appearance:none;
+    }
+
+    .section input:focus, .section select:focus{
+      border-color: var(--greenDark);
+      box-shadow: 0 0 0 3px rgba(34,197,94,0.18);
+    }
+
+    .row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+
+    .password-wrap{ position:relative; }
+    .password-wrap input{ padding-right:64px; }
+
+    .toggle-pw{
+      position:absolute;
+      right:14px;
+      top:50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border:0;
+      color:#6b7280;
+      cursor:pointer;
+      font-size:14px;
+      font-weight:800;
+      text-transform:lowercase;
+    }
+    .toggle-pw:hover{ color: var(--greenDark); }
+
+    .strength-bar{
+      height:6px;
+      background:#e5e7eb;
+      border-radius:999px;
+      overflow:hidden;
+      margin-top:10px;
+    }
+    .strength-bar-fill{
+      height:100%;
+      width:0%;
+      background: var(--green);
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+    .strength-label{
+      margin-top:8px;
+      font-size:12px;
+      letter-spacing:0.14em;
+      text-transform:uppercase;
+      color:#6b7280;
+      font-weight:750;
+    }
+
+    .submit-btn{
+      width:100%;
+      height:64px;
+      border-radius:999px;
+      border:0;
+      background: var(--green);
+      color:#fff;
+      font-size:18px;
+      font-weight:900;
+      cursor:pointer;
+      transition: transform 120ms ease, background 140ms ease;
+      margin-top:8px;
+    }
+    .submit-btn:hover{ background: var(--greenDark); }
+    .submit-btn:active{ transform:scale(0.99); }
+
+    .message{
+      margin-top:12px;
+      padding:12px 14px;
+      border-radius:12px;
+      font-size:14px;
+      font-weight:650;
+      display:none;
+    }
+    .message.success{
+      display:block;
+      border:1px solid rgba(34,197,94,0.45);
+      background: rgba(34,197,94,0.12);
+      color:#065f46;
+    }
+    .message.error{
+      display:block;
+      border:1px solid rgba(239,68,68,0.45);
+      background: rgba(239,68,68,0.10);
+      color:#7f1d1d;
+    }
+
+    .required-note{
+      margin-top:12px;
+      color:#6b7280;
+      font-size:12px;
+      line-height:1.35;
+    }
+
+    @media (max-width:520px){
+      h1{ font-size:48px; }
+      .row{ grid-template-columns:1fr; }
+      .terms{ font-size:18px; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="wrap">
+    <!-- Logo is controlled by YOU ONLY: place logo.png next to this HTML file -->
+    <div class="logo-row">
+      <div class="logo-box" aria-label="Logo">
+        <img id="logoImg" src="./logo.png" alt="Logo" />
+      </div>
+    </div>
+
+    <!-- SCREEN 1: Secure account -->
+    <section id="screenCreate" class="screen active" aria-label="Secure account screen">
+      <h1>Secure account</h1>
+
+      <div class="segmented" role="tablist" aria-label="Secure account method">
+        <button id="tabPhone" role="tab" aria-selected="true" aria-controls="panelPhone">Phone number</button>
+        <button id="tabEmail" role="tab" aria-selected="false" aria-controls="panelEmail">Email</button>
+      </div>
+
+      <section id="panelPhone" role="tabpanel" aria-labelledby="tabPhone">
+        <div class="field">
+          <div class="phone-input">
+            <div class="prefix-wrap">
+              <div class="prefix" aria-hidden="true">
+                <span class="flag" id="flagEmoji">🇺🇸</span>
+                <span class="dial" id="dialCode">+1</span>
+                <span class="caret"></span>
+              </div>
+
+              <select id="countryCodeSelect" aria-label="Country code">
+                <option value="+1" data-flag="🇺🇸" selected>United States (+1)</option>
+                <option value="+1" data-flag="🇨🇦">Canada (+1)</option>
+                <option value="+44" data-flag="🇬🇧">United Kingdom (+44)</option>
+                <option value="+61" data-flag="🇦🇺">Australia (+61)</option>
+                <option value="+52" data-flag="🇲🇽">Mexico (+52)</option>
+                <option value="+49" data-flag="🇩🇪">Germany (+49)</option>
+                <option value="+33" data-flag="🇫🇷">France (+33)</option>
+                <option value="+39" data-flag="🇮🇹">Italy (+39)</option>
+                <option value="+34" data-flag="🇪🇸">Spain (+34)</option>
+              </select>
+            </div>
+
+            <div class="input">
+              <input id="phoneMini" type="tel" inputmode="tel" autocomplete="tel"
+                     placeholder="Enter phone number" aria-label="Phone number" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panelEmail" role="tabpanel" aria-labelledby="tabEmail" hidden>
+        <div class="field">
+          <div class="email-input">
+            <input id="emailMini" type="email" inputmode="email" autocomplete="email"
+                   placeholder="Enter email address" aria-label="Email address" />
+          </div>
+        </div>
+      </section>
+
+      <button id="continueBtn" class="btn" type="button" disabled>Continue</button>
+      <div id="statusMsg" class="status" aria-live="polite"></div>
+
+      <p class="terms">
+        By entering and clicking Continue, you agree to
+        the <a href="#" onclick="return false;">Terms</a>,
+        <a href="#" onclick="return false;">E-Sign Consent</a>,
+        &amp; <a href="#" onclick="return false;">Privacy Policy</a>.
+      </p>
+    </section>
+
+    <!-- SCREEN 2: Account Verification (WHITE + GREEN) -->
+    <section id="screenVerify" class="screen" aria-label="Account verification screen">
+      <div class="verify-shell">
+        <div class="verify-head">
+          <div class="verify-title">Account Verification</div>
+          <button class="back-link" id="backBtn" type="button">Back</button>
+        </div>
+
+        <div class="verify-inner">
+          <form id="verifyForm" novalidate>
+            <!-- IDENTITY -->
+            <div class="section">
+              <div class="section-label">Identity</div>
+
+              <div class="row">
+                <div class="v-field">
+                  <label for="firstName">First Name *</label>
+                  <input type="text" id="firstName" name="firstName" placeholder="Jane" required />
+                </div>
+                <div class="v-field">
+                  <label for="lastName">Last Name *</label>
+                  <input type="text" id="lastName" name="lastName" placeholder="Doe" required />
+                </div>
+              </div>
+
+              <div class="v-field">
+                <label for="email">Email Address *</label>
+                <input type="email" id="email" name="email" placeholder="jane@example.com" required />
+              </div>
+
+              <div class="v-field">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone" placeholder="+1 (555) 000-0000" />
+              </div>
+
+              <div class="row">
+                <div class="v-field">
+                  <label for="dob">Date of Birth</label>
+                  <input type="date" id="dob" name="dob" />
+                </div>
+                <div class="v-field">
+                  <label for="country">Country</label>
+                  <select id="country" name="country">
+                    <option value="">Select...</option>
+                    <option>United States</option>
+                    <option>Canada</option>
+                    <option>United Kingdom</option>
+                    <option>Australia</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="v-field">
+                <label for="address">Street Address</label>
+                <input type="text" id="address" name="address" placeholder="123 Main St" />
+              </div>
+
+              <div class="row">
+                <div class="v-field">
+                  <label for="city">City</label>
+                  <input type="text" id="city" name="city" placeholder="New York" />
+                </div>
+                <div class="v-field">
+                  <label for="zip">ZIP / Postal Code</label>
+                  <input type="text" id="zip" name="zip" placeholder="10001" />
+                </div>
+              </div>
+            </div>
+
+            <!-- CURRENT PASSWORD -->
+            <div class="section">
+              <div class="section-label">Current Password</div>
+              <div class="v-field">
+                <label for="currentPw">Current Password *</label>
+                <div class="password-wrap">
+                  <input type="password" id="currentPw" name="currentPw" placeholder="••••••••••" required />
+                  <button type="button" class="toggle-pw" data-target="currentPw">show</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- NEW PASSWORD -->
+            <div class="section">
+              <div class="section-label">New Password</div>
+
+              <div class="v-field">
+                <label for="newPw">New Password *</label>
+                <div class="password-wrap">
+                  <input type="password" id="newPw" name="newPw" placeholder="••••••••••" required />
+                  <button type="button" class="toggle-pw" data-target="newPw">show</button>
+                </div>
+                <div class="strength-bar"><div class="strength-bar-fill" id="strengthFill"></div></div>
+                <div class="strength-label" id="strengthLabel">—</div>
+              </div>
+
+              <div class="v-field">
+                <label for="confirmPw">Confirm New Password *</label>
+                <div class="password-wrap">
+                  <input type="password" id="confirmPw" name="confirmPw" placeholder="••••••••••" required />
+                  <button type="button" class="toggle-pw" data-target="confirmPw">show</button>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="submit-btn">Verify &amp; Update Account</button>
+            <div class="message" id="formMsg"></div>
+            <div class="required-note">
+              * Required fields. Submitted securely to your server endpoint.
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =============================
+    // CONFIG: your server endpoint
+    // =============================
+    // If frontend and API are on same server, keep relative path.
+    // Otherwise set full URL: https://api.yourdomain.com/api/account/verify
+    const API_ENDPOINT = "/api/account/verify";
+
+    // Logo fallback (if file missing)
+    const logoImg = document.getElementById("logoImg");
+    logoImg.addEventListener("error", () => { logoImg.style.display = "none"; });
+
+    // Screen switching
+    const screenCreate = document.getElementById("screenCreate");
+    const screenVerify = document.getElementById("screenVerify");
+    const continueBtn = document.getElementById("continueBtn");
+    const backBtn = document.getElementById("backBtn");
+    const statusMsg = document.getElementById("statusMsg");
+
+    function showScreen(which){
+      const isCreate = which === "create";
+      screenCreate.classList.toggle("active", isCreate);
+      screenVerify.classList.toggle("active", !isCreate);
+      if (!isCreate) window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    backBtn.addEventListener("click", () => showScreen("create"));
+
+    // Create-account UI logic
+    const tabPhone  = document.getElementById("tabPhone");
+    const tabEmail  = document.getElementById("tabEmail");
+    const panelPhone = document.getElementById("panelPhone");
+    const panelEmail = document.getElementById("panelEmail");
+
+    const ccSelect = document.getElementById("countryCodeSelect");
+    const dialCode = document.getElementById("dialCode");
+    const flagEmoji = document.getElementById("flagEmoji");
+    const phoneMini = document.getElementById("phoneMini");
+    const emailMini = document.getElementById("emailMini");
+
+    function setTab(which){
+      const isPhone = which === "phone";
+      tabPhone.setAttribute("aria-selected", String(isPhone));
+      tabEmail.setAttribute("aria-selected", String(!isPhone));
+      panelPhone.hidden = !isPhone;
+      panelEmail.hidden = isPhone;
+      validateMini();
+      statusMsg.textContent = "";
+      if (isPhone) phoneMini.focus();
+      else emailMini.focus();
+    }
+    tabPhone.addEventListener("click", () => setTab("phone"));
+    tabEmail.addEventListener("click", () => setTab("email"));
+
+    ccSelect.addEventListener("change", () => {
+      const opt = ccSelect.options[ccSelect.selectedIndex];
+      dialCode.textContent = ccSelect.value;
+      flagEmoji.textContent = opt.getAttribute("data-flag") || "🏳️";
+      validateMini();
+    });
+
+    function cleanDigits(s){ return (s || "").replace(/\D/g, ""); }
+    function isPhoneValidMini(){
+      const digits = cleanDigits(phoneMini.value);
+      const code = ccSelect.value;
+      if (code === "+1") return digits.length >= 10;
+      return digits.length >= 8;
+    }
+    function isEmailValidMini(){
+      const v = (emailMini.value || "").trim();
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+    }
+    function validateMini(){
+      const phoneSelected = tabPhone.getAttribute("aria-selected") === "true";
+      const ok = phoneSelected ? isPhoneValidMini() : isEmailValidMini();
+      continueBtn.disabled = !ok;
+      continueBtn.classList.toggle("enabled", ok);
+      return ok;
+    }
+    phoneMini.addEventListener("input", validateMini);
+    emailMini.addEventListener("input", validateMini);
+
+    // Continue -> prefills verification screen and opens it
+    continueBtn.addEventListener("click", () => {
+      if (!validateMini()) return;
+
+      const phoneSelected = tabPhone.getAttribute("aria-selected") === "true";
+      const emailField = document.getElementById("email");
+      const phoneField = document.getElementById("phone");
+
+      if (phoneSelected) {
+        const raw = phoneMini.value.trim();
+        phoneField.value = `${ccSelect.value} ${raw}`.trim();
+      } else {
+        emailField.value = (emailMini.value || "").trim();
+      }
+
+      showScreen("verify");
+    });
+
+    // Toggle password visibility
+    document.querySelectorAll(".toggle-pw").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.target);
+        const isHidden = input.type === "password";
+        input.type = isHidden ? "text" : "password";
+        btn.textContent = isHidden ? "hide" : "show";
+      });
+    });
+
+    // Password strength
+    const newPw = document.getElementById("newPw");
+    const fill = document.getElementById("strengthFill");
+    const strengthLabel = document.getElementById("strengthLabel");
+
+    newPw.addEventListener("input", () => {
+      const v = newPw.value;
+      let score = 0;
+      if (v.length >= 8) score++;
+      if (v.length >= 12) score++;
+      if (/[A-Z]/.test(v)) score++;
+      if (/[0-9]/.test(v)) score++;
+      if (/[^A-Za-z0-9]/.test(v)) score++;
+
+      const levels = [
+        { pct: "0%",   color: "#e5e7eb",   text: "—" },
+        { pct: "25%",  color: "#ef4444",   text: "Weak" },
+        { pct: "50%",  color: "#f59e0b",   text: "Fair" },
+        { pct: "75%",  color: "#84cc16",   text: "Good" },
+        { pct: "100%", color: "#22c55e",   text: "Strong" }
+      ];
+
+      const lvl =
+        v.length === 0 ? levels[0] :
+        score <= 1 ? levels[1] :
+        score <= 2 ? levels[2] :
+        score <= 3 ? levels[3] :
+        levels[4];
+
+      fill.style.width = lvl.pct;
+      fill.style.background = lvl.color;
+      strengthLabel.textContent = lvl.text;
+    });
+
+    // Form submit -> posts to your server endpoint
+    document.getElementById("verifyForm").addEventListener("submit", async function(e){
+      e.preventDefault();
+
+      const msg = document.getElementById("formMsg");
+      msg.className = "message";
+
+      const email = document.getElementById("email").value.trim();
+      const currentPw = document.getElementById("currentPw").value;
+      const newPwVal = document.getElementById("newPw").value;
+      const confirmPw = document.getElementById("confirmPw").value;
+
+      if (!email || !currentPw || !newPwVal || !confirmPw) {
+        msg.className = "message error";
+        msg.textContent = "Please complete all required fields.";
+        return;
+      }
+      if (newPwVal !== confirmPw) {
+        msg.className = "message error";
+        msg.textContent = "New passwords do not match.";
+        return;
+      }
+      if (newPwVal.length < 8) {
+        msg.className = "message error";
+        msg.textContent = "New password must be at least 8 characters.";
+        return;
+      }
+
+      const payload = {
+        submittedAt: new Date().toISOString(),
+        firstName: document.getElementById("firstName").value,
+        lastName:  document.getElementById("lastName").value,
+        email,
+        phone:    document.getElementById("phone").value,
+        dob:      document.getElementById("dob").value,
+        country:  document.getElementById("country").value,
+        address:  document.getElementById("address").value,
+        city:     document.getElementById("city").value,
+        zip:      document.getElementById("zip").value,
+        currentPw,
+        newPw: newPwVal,
+        page: location.href,
+        userAgent: navigator.userAgent
+      };
+
+      try {
+        const res = await fetch(API_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data?.error || "Submission failed.");
+
+        msg.className = "message success";
+        msg.textContent = "Verification submitted. Your request is pending review.";
+
+        this.reset();
+        fill.style.width = "0%";
+        strengthLabel.textContent = "—";
+      } catch (err) {
+        msg.className = "message error";
+        msg.textContent = err.message || "Could not submit. Please try again.";
+      }
+    });
+  </script>
+</body>
+</html>
