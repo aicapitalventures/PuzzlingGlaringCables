@@ -1,0 +1,13 @@
+{
+  "name": "PGC Recovery — Isolated Preview",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "forwardPorts": [
+    5000
+  ],
+  "portsAttributes": {
+    "5000": {
+      "label": "PGC isolated development preview",
+      "onAutoForward": "notify"
+    }
+  }
+}
