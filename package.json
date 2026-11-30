@@ -1,9 +1,11 @@
 {
   "name": "workspace",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "scripts/preview.cjs",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node scripts/preview.cjs",
+    "dev": "node --watch scripts/preview.cjs",
+    "test": "node scripts/preview.cjs --test"
   },
   "keywords": [],
   "author": "",
