@@ -34,3 +34,7 @@ Expected result: PASS: preview, health, policy, method and source isolation chec
 - Keep forwarded ports private; no public deployment or production activation is authorized by this phase.
 - Review changes before merging into main. Stop the Codespace when finished to conserve usage.
 
+
+## Build Room 02A — Infrastructure independence
+
+See [infrastructure independence and source custody](docs/infrastructure-independence.md) for portable runtime requirements, Git exclusions, environment policy and future hosting approval boundaries. The isolated preview remains the only authorized runtime; no production configuration is introduced.
